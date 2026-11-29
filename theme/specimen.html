@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>纸墨风格样本</title>
+<link rel="stylesheet" href="paper-ink.css">
+<style>
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.sw{border:1px solid rgb(var(--line)/.7);border-radius:8px;overflow:hidden;background:rgb(var(--cloud))}
+.sw .chip{height:44px}
+.sw .t{padding:8px 10px;font-size:12.5px}
+.sec{margin:28px 0 10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="pi-wrap">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">
+    <div>
+      <div class="pi-eyebrow">Paper &amp; Ink · 设计规范</div>
+      <div class="pi-title-xl">纸墨风格样本</div>
+      <div class="pi-sub">暖纸底、灰绿墨、细线、少量有意义的颜色。规范全文见 docs/paper-ink-style.zh.md。</div>
+    </div>
+    <button class="pi-btn is-sm" onclick="toggleTheme()">日间 / 夜间</button>
+  </div>
+  <hr class="pi-rule">
+
+  <div class="sec"><div class="pi-kicker">1 · 颜色 <i>/ Colour</i></div></div>
+  <div class="sw-grid" id="swatches"></div>
+
+  <div class="sec"><div class="pi-kicker">2 · 文字层级 <i>/ Type</i></div></div>
+  <div class="pi-panel">
+    <div class="pi-eyebrow">眉标 Eyebrow · 11.5px</div>
+    <div class="pi-title">标题 Title · 26px</div>
+    <div class="pi-sub">副文 · 13px，次要文字色</div>
+    <p>正文 15px，行高 1.5。数字等宽：12,345.67 · 10:30 · 1038 / 1038。</p>
+    <div class="row" style="gap:28px">
+      <div><div class="pi-label">标签 <i>/ Label</i></div><div class="pi-value">值 15.5px 半粗</div></div>
+      <div><div class="pi-label">大数字</div><div class="pi-figure">8.66%</div></div>
+    </div>
+  </div>
+
+  <div class="sec"><div class="pi-kicker">3 · 统计格 <i>/ Tiles</i></div></div>
+  <div class="pi-tiles">
+    <div class="pi-tile"><div class="pi-label">在跑</div><div class="pi-figure">2</div></div>
+    <div class="pi-tile"><div class="pi-label">正常</div><div class="pi-figure" style="color:rgb(var(--sea))">3</div></div>
+    <div class="pi-tile"><div class="pi-label">需注意</div><div class="pi-figure" style="color:rgb(var(--saffron))">0</div></div>
+    <div class="pi-tile"><div class="pi-label">下次构建</div><div class="pi-figure" style="font-size:20px;margin-top:10px">12 分 30 秒</div><div class="pi-hint">约 10:43 进行</div></div>
+  </div>
+
+  <div class="sec"><div class="pi-kicker">4 · 条目卡 <i>/ Items</i></div></div>
+  <div class="pi-item"><div class="pi-band c2">前端</div><div class="pi-item-body">
+    <div class="row"><b style="font-size:15.5px">首页改版：导航与首屏</b><span class="pi-pill">Model A</span><span class="pi-state is-ok" style="margin-left:auto">● 正常</span></div>
+    <div class="pi-sub" style="margin-top:4px">按新设计稿重做导航栏和首屏横幅</div>
+    <div class="pi-meta"><div><div class="pi-label">已运行</div><div class="pi-value">12 分</div></div><div><div class="pi-label">开始于</div><div class="pi-value">10:15</div></div>
+      <div><div class="pi-label">最近更新</div><div class="pi-value">2 分钟前</div></div><div><div class="pi-label">上次检查</div><div class="pi-value">10:27</div></div></div>
+    <div class="pi-foot">（示例数据）</div></div></div>
+  <div class="pi-item is-warn"><div class="pi-band c3">后端</div><div class="pi-item-body">
+    <div class="row"><b style="font-size:15.5px">商品搜索接口迁移</b><span class="pi-pill">Model B · medium</span><span class="pi-state is-warn" style="margin-left:auto">● 需注意</span></div>
+    <div class="pi-sub" style="margin-top:4px">日志 18 分钟没有更新</div>
+    <div class="pi-foot">执行命令：npm run test:api</div></div></div>
+  <div class="pi-item is-bad"><div class="pi-band c1">脚本</div><div class="pi-item-body">
+    <div class="row"><b style="font-size:15.5px">商品图片批量压缩</b><span class="pi-pill">PID 4821</span><span class="pi-state is-bad" style="margin-left:auto">● 故障</span></div>
+    <div class="pi-sub" style="margin-top:4px">进程已退出（可续跑，需要重启）</div></div></div>
+  <div class="pi-item"><div class="pi-band cn">定时任务</div><div class="pi-item-body">
+    <div class="row"><b style="font-size:15.5px">站点每日备份</b><span class="pi-state is-ok" style="margin-left:auto">● 正常</span></div></div></div>
+
+  <div class="sec"><div class="pi-kicker">5 · 胶囊与状态 <i>/ Pills</i></div></div>
+  <div class="row"><span class="pi-pill">默认</span><span class="pi-pill is-ok">✓ 有结论</span><span class="pi-pill is-warn">◆ 测不清</span><span class="pi-pill is-bad">■ 故障</span>
+    <span class="pi-state is-ok">● 正常</span><span class="pi-state is-warn">● 需注意</span><span class="pi-state is-bad">● 故障</span></div>
+
+  <div class="sec"><div class="pi-kicker">6 · 按钮与输入 <i>/ Controls</i></div></div>
+  <div class="two">
+    <div class="pi-panel">
+      <div class="row"><button class="pi-btn is-primary">主按钮</button><button class="pi-btn">次按钮</button><button class="pi-btn is-icon" aria-label="设置">⚙</button><button class="pi-btn" disabled>禁用</button></div>
+      <div class="pi-segmented" style="margin-top:16px"><button class="pi-segment is-active">1 周</button><button class="pi-segment">1 月</button><button class="pi-segment">1 年</button><button class="pi-segment">全部</button></div>
+    </div>
+    <div class="pi-panel">
+      <label class="pi-field-label">名称 <i>/ Name</i></label><input class="pi-field" placeholder="输入点什么">
+      <label class="pi-field-label" style="margin-top:12px">模型</label><select class="pi-field"><option>Model A</option><option>Model B</option></select>
+    </div>
+  </div>
+
+  <div class="sec"><div class="pi-kicker">7 · 表格与提示 <i>/ Table</i></div></div>
+  <table class="pi-table">
+    <tr><th>任务</th><th>类型</th><th class="num">用时</th><th>结果</th></tr>
+    <tr><td>首页设计稿评审</td><td>前端</td><td class="num">10 分</td><td style="color:rgb(var(--sea))">完成</td></tr>
+    <tr><td>帮助页文案校对</td><td>内容</td><td class="num">7 分</td><td style="color:rgb(var(--sea))">完成</td></tr>
+    <tr><td>旧版页面下线</td><td>后端</td><td class="num">—</td><td style="color:rgb(var(--berry))">中断</td></tr>
+  </table>
+  <p class="pi-callout" style="margin-top:14px">结论块：左侧 3px 信号色竖线，没有底色，用来写一句结论。</p>
+  <p class="pi-callout is-warn">注意块：同样的写法，换成注意色。</p>
+  <div class="pi-empty">空状态：现在没有在跑的任务。</div>
+</div>
+<script>
+(function(){try{var t=localStorage.getItem('paper-ink-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}})();
+function toggleTheme(){var r=document.documentElement;var cur=r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'night':'day');
+var nx=cur==='night'?'day':'night';r.dataset.theme=nx;try{localStorage.setItem('paper-ink-theme',nx);}catch(e){}paint();}
+var names=[['paper','纸 · 页面底'],['cloud','云 · 卡片'],['mist','雾 · 悬停'],['line','线 · 边框'],['ink','墨 · 正文'],['steel','钢 · 次要字'],['faint','淡 · 标签'],
+['sea','海青 · 正常'],['saffron','藏红 · 注意'],['berry','浆果 · 紧急'],['cat-1','分类 1 · 蓝'],['cat-2','分类 2 · 橙'],['cat-3','分类 3 · 青绿']];
+function paint(){var g=document.getElementById('swatches');g.innerHTML='';var cs=getComputedStyle(document.documentElement);
+names.forEach(function(n){var v=cs.getPropertyValue('--'+n[0]).trim();var d=document.createElement('div');d.className='sw';
+d.innerHTML='<div class="chip" style="background:rgb('+v+')"></div><div class="t"><b>--'+n[0]+'</b><br>'+n[1]+'<br><span style="color:rgb(var(--faint))">'+v+'</span></div>';g.appendChild(d);});}
+paint();
+</script>
+</body>
+</html>

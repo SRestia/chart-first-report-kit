@@ -1,0 +1,22 @@
+/* Print layout used together with paginate.js (A4, no browser margins, page background kept).
+   paginate.js moves the blocks of .wrap into fixed-size .page boxes; these rules size those boxes. */
+@media print {
+  @page { size: A4; margin: 0; }
+  html, body { background: var(--bg); margin: 0; }
+  body { font-size: 13px; line-height: 1.65; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 210mm; height: 297mm; padding: 12mm 11mm; box-sizing: border-box; background: var(--bg);
+          display: flex; flex-direction: column; gap: 14px; overflow: hidden; break-after: page; }
+  .page:last-child { break-after: auto; }
+  .page > *, section.card > * { flex-shrink: 0; }
+  section.card { padding: 16px 16px 14px; gap: 11px; }
+  .tw { overflow: visible; }
+  table.t { font-size: 11px; table-layout: auto; width: 100%; }
+  table.t th { font-size: 10.5px; padding: 5px 6px; }
+  table.t td { padding: 5px 6px; }
+  .two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; }
+  .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+  .ctitle, .foot { font-size: 11px; }
+  .read { max-width: none; }
+  h2, .ctitle { break-after: avoid; }
+  #tip, .theme { display: none !important; }
+}

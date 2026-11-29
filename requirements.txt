@@ -1,0 +1,1 @@
+playwright  # only for print/print_pdf.py

@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>菜谱小程序 · 逐周回顾（示例）</title>
+<style>
+/* 布局：单栏。顶部总数 → 泳道时间线（每条线一道、里程碑编号）→ 按线堆叠柱图 → 每周折叠卡片 → 变化阶梯。纸墨令牌 + dataviz 校验过的 7 色分类。 */
+:root {
+  --paper: 235 233 226; --cloud: 247 246 242; --mist: 228 226 218; --line: 217 214 204;
+  --ink: 45 53 49; --steel: 93 101 95; --faint: 135 140 132;
+  --sea: 63 111 98; --saffron: 165 128 63; --berry: 164 73 61;
+  --c1: #2a78d6; --c2: #eb6834; --c3: #1baf7a; --c4: #eda100; --c5: #e87ba4; --c6: #008300; --c7: #6250d6; --c0: #9a9f97;
+  --f-body: MiSans, "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  --f-num: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: 23 28 32; --cloud: 31 37 41; --mist: 39 46 50; --line: 55 62 64;
+  --ink: 230 227 217; --steel: 180 186 177; --faint: 142 151 142;
+  --sea: 127 168 150; --saffron: 199 168 119; --berry: 214 128 112;
+  --c1: #3987e5; --c2: #d95926; --c3: #199e70; --c4: #c98500; --c5: #d55181; --c6: #008300; --c7: #9085e9; --c0: #6f7670;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: 23 28 32; --cloud: 31 37 41; --mist: 39 46 50; --line: 55 62 64;
+  --ink: 230 227 217; --steel: 180 186 177; --faint: 142 151 142;
+  --sea: 127 168 150; --saffron: 199 168 119; --berry: 214 128 112;
+  --c1: #3987e5; --c2: #d95926; --c3: #199e70; --c4: #c98500; --c5: #d55181; --c6: #008300; --c7: #9085e9; --c0: #6f7670;
+  color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: rgb(var(--paper)); color: rgb(var(--ink)); font-family: var(--f-body);
+  font-size: 15px; line-height: 1.65; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 1000px; margin: 0 auto; padding-block: 36px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1 { font-size: 30px; line-height: 1.25; margin: 0 0 8px; font-weight: 600; text-wrap: balance; }
+h2 { font-size: 19px; font-weight: 600; margin: 0 0 10px; text-wrap: balance; }
+h3 { font-size: 15px; margin: 18px 0 8px; font-weight: 600; }
+.eyebrow { font-size: 12px; letter-spacing: .12em; color: rgb(var(--faint)); margin-bottom: 6px; }
+.lead p { color: rgb(var(--steel)); max-width: 48em; margin: 4px 0; font-size: 14px; }
+p { margin: 6px 0; } ul { margin: 4px 0; padding-left: 1.15em; } li { margin: 3px 0; }
+li::marker { color: rgb(var(--faint)); }
+code { font-family: var(--f-num); font-size: .85em; background: rgb(var(--mist)); padding: 0 4px; border-radius: 4px; word-break: break-all; }
+.src { font-size: 11.5px; color: rgb(var(--faint)); margin-left: 4px; }
+.unv { font-size: 12px; color: rgb(var(--saffron)); margin-left: 2px; }
+.tag { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 9px; margin: 0 2px; line-height: 17px; vertical-align: 1px; white-space: nowrap; }
+.tag.warn { color: rgb(var(--saffron)); border: 1px solid rgb(var(--saffron) / .55); }
+.tag.bad { color: rgb(var(--berry)); border: 1px solid rgb(var(--berry) / .55); }
+.stats { display: flex; flex-wrap: wrap; gap: 14px 32px; margin: 20px 0 8px; padding: 14px 0; border-top: 1px solid rgb(var(--line)); border-bottom: 1px solid rgb(var(--line)); }
+.stats div { display: flex; flex-direction: column; }
+.stats b { font-family: var(--f-num); font-size: 24px; font-weight: 500; line-height: 1.2; }
+.stats span { font-size: 12px; color: rgb(var(--faint)); }
+section { margin-top: 34px; }
+.panel { background: rgb(var(--cloud)); border: 1px solid rgb(var(--line)); border-radius: 10px; padding: 16px 18px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.two > * { min-width: 0; }
+.small { font-size: 14px; }
+.small li { margin: 2px 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: rgb(var(--steel)); margin: 4px 0 12px; }
+.lg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.scroll { overflow-x: auto; }
+svg { display: block; width: 100%; height: auto; }
+.swim { min-width: 640px; }
+.bars { min-width: 560px; max-height: 300px; }
+svg text { font-family: var(--f-body); }
+.ax { font-size: 11px; fill: rgb(var(--faint)); font-family: var(--f-num); }
+.val { font-size: 11px; fill: rgb(var(--steel)); font-family: var(--f-num); }
+.lane { font-size: 12px; fill: rgb(var(--steel)); }
+.lane-rule { stroke: rgb(var(--line)); stroke-width: 1; }
+.grid { stroke: rgb(var(--line)); stroke-width: 1; stroke-dasharray: 2 3; }
+.msn { font-size: 10px; font-weight: 600; fill: #fff; font-family: var(--f-num); }
+.msn.hollow { fill: rgb(var(--ink)); }
+.ms { cursor: default; }
+.mslist { list-style: none; padding: 0; margin: 12px 0 0; columns: 2; column-gap: 28px; font-size: 13.5px; }
+.mslist li { break-inside: avoid; margin: 0 0 5px; display: flex; gap: 7px; align-items: baseline; }
+.mslist b { font-family: var(--f-num); font-weight: 500; color: rgb(var(--faint)); font-size: 12px; min-width: 2em; }
+.mn { flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--c); color: #fff; font: 600 10px/18px var(--f-num); text-align: center; }
+.mslist .nogo .mn { background: transparent; color: rgb(var(--ink)); box-shadow: inset 0 0 0 2px var(--c); }
+.note { font-size: 12.5px; color: rgb(var(--faint)); margin-top: 8px; }
+.tv summary { font-size: 12.5px; color: rgb(var(--sea)); cursor: pointer; margin-top: 6px; }
+.tw { overflow-x: auto; margin: 8px 0; }
+table { border-collapse: collapse; font-size: 13.5px; width: 100%; }
+th, td { text-align: left; padding: 6px 9px; border-bottom: 1px solid rgb(var(--line)); vertical-align: top; }
+th { font-size: 12px; color: rgb(var(--faint)); font-weight: 500; }
+/* 周卡片 */
+.wk { background: rgb(var(--cloud)); border: 1px solid rgb(var(--line)); border-radius: 10px; margin: 10px 0; }
+.wk summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 4px 12px; align-items: baseline; padding: 13px 16px; }
+.wk summary::-webkit-details-marker { display: none; }
+.wk summary:focus-visible { outline: 2px solid rgb(var(--sea)); outline-offset: -2px; border-radius: 10px; }
+.wk summary::after { content: "展开"; grid-column: 3; grid-row: 1; justify-self: end; font-size: 12px; color: rgb(var(--sea)); }
+.wk[open] summary::after { content: "收起"; }
+.wn { font-family: var(--f-num); font-size: 13px; color: rgb(var(--cloud)); background: rgb(var(--ink)); padding: 0 7px; border-radius: 4px; }
+.wd { font-family: var(--f-num); font-size: 13px; color: rgb(var(--faint)); }
+.wm { grid-column: 1 / -1; font-size: 15.5px; font-weight: 500; }
+.wx { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.chip { font-size: 11.5px; padding: 0 7px; border-radius: 9px; line-height: 19px; color: rgb(var(--ink)); background: color-mix(in srgb, var(--c) 18%, transparent); border: 1px solid color-mix(in srgb, var(--c) 55%, transparent); }
+.nums { font-size: 12px; color: rgb(var(--faint)); margin-left: auto; }
+.nums b { font-family: var(--f-num); font-weight: 500; color: rgb(var(--steel)); }
+.wb { padding: 4px 16px 14px; border-top: 1px solid rgb(var(--line)); display: grid; grid-template-columns: 1fr 1fr; gap: 4px 24px; }
+.wb > * { min-width: 0; }
+.grp h4 { font-size: 12.5px; font-weight: 600; color: rgb(var(--steel)); margin: 12px 0 2px; display: flex; align-items: center; gap: 6px; }
+.grp h4 i { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+.grp ul { font-size: 14px; }
+.dec h4 { color: rgb(var(--saffron)); } .no h4 { color: rgb(var(--berry)); } .gain h4 { color: rgb(var(--sea)); }
+.dtag { font-family: var(--f-num); font-size: 11.5px; padding: 0 5px; border-radius: 4px; border: 1px solid rgb(var(--saffron) / .6); color: rgb(var(--saffron)); margin-right: 6px; }
+.dec ul, .no ul, .gain ul { list-style: none; padding-left: 0; }
+.cov { grid-column: 1 / -1; font-size: 12.5px; color: rgb(var(--faint)); margin-top: 10px; }
+.tools { display: flex; gap: 14px; justify-content: flex-end; font-size: 12.5px; }
+.tools button { font: inherit; color: rgb(var(--sea)); background: none; border: 0; cursor: pointer; padding: 2px 0; }
+.tools button:focus-visible { outline: 2px solid rgb(var(--sea)); }
+/* 阶梯 */
+.stairs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.stair h3 { margin: 0 0 8px; }
+.stair ol { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column-reverse; gap: 4px; }
+.stair li { margin: 0 0 0 calc(var(--k) * 6%); background: rgb(var(--sea) / calc(.08 + var(--k) * .035)); border-left: 3px solid rgb(var(--sea)); border-radius: 0 6px 6px 0; padding: 5px 9px; font-size: 13px; line-height: 1.45; display: flex; gap: 8px; }
+.sw { font-family: var(--f-num); font-size: 11.5px; color: rgb(var(--faint)); flex: none; padding-top: 1px; }
+.plain { font-size: 14px; }
+/* 本周成果 */
+.hero { margin-top: 26px; }
+.hmain { font-size: 22px; line-height: 1.4; max-width: 30em; }
+.tiles em { font-style: normal; font-size: 11.5px; color: rgb(var(--faint)); }
+.hero .panel ul { list-style: none; padding-left: 0; }
+.hero .panel li { margin: 5px 0; padding-left: 12px; border-left: 2px solid rgb(var(--line)); }
+.hero .no li { border-left-color: rgb(var(--berry) / .5); }
+.gainbox, .dirs { margin-top: 16px; }
+.g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 22px; }
+.g3 h4 { margin: 4px 0 4px; font-size: 13px; font-weight: 600; color: rgb(var(--sea)); }
+.g3 h4 b { font-family: var(--f-num); font-size: 20px; font-weight: 500; margin-right: 2px; }
+.hero .gainbox li { border-left-color: rgb(var(--sea) / .5); }
+.q { margin: 12px 0; padding-left: 14px; border-left: 3px solid rgb(var(--saffron) / .7); }
+.q blockquote { margin: 0; font-size: 15.5px; line-height: 1.6; }
+.q figcaption { font-size: 13.5px; color: rgb(var(--steel)); margin-top: 3px; }
+.kind { font-size: 11px; padding: 0 6px; border-radius: 9px; margin-right: 6px; line-height: 17px; display: inline-block; color: rgb(var(--sea)); border: 1px solid rgb(var(--sea) / .55); }
+.daily { min-width: 420px; }
+.d-on { fill: rgb(var(--sea)); } .d-off { fill: rgb(var(--faint) / .55); }
+.prog { height: 14px; border-radius: 7px; background: rgb(var(--mist)); overflow: hidden; margin: 10px 0 4px; }
+.prog i { display: block; height: 100%; background: rgb(var(--sea)); border-radius: 7px; min-width: 6px; }
+.progl { display: flex; justify-content: space-between; font-size: 12.5px; color: rgb(var(--faint)); margin-bottom: 8px; }
+.progl b { font-family: var(--f-num); font-weight: 500; color: rgb(var(--ink)); font-size: 15px; }
+.ext h4 { color: rgb(var(--steel)); } .ext ul { list-style: none; padding-left: 0; }
+a { color: rgb(var(--sea)); }
+@media (max-width: 760px) {
+  .two, .wb, .stairs, .g3 { grid-template-columns: 1fr; }
+  .mslist { columns: 1; }
+  .nums { margin-left: 0; width: 100%; }
+  h1 { font-size: 25px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+<div class="wrap">
+<div class="eyebrow">示例 · 菜谱小程序 · 每周成果（假数据）</div>
+<h1>菜谱小程序 · 逐周回顾（示例）</h1>
+<div class="lead"><p>这是一份<strong>虚构项目、假数据</strong>的示例，用来演示 <code>weekly/build_weekly.py</code> 能画出什么。每周只改这份 .md 的最后一节，再重跑统计和生成脚本。</p></div>
+<div class="stats">
+  <div><b>4</b><span>周 · 09-02 到 09-29</span></div>
+  <div><b>112</b><span>次提交</span></div>
+  <div><b>4</b><span>条决定</span></div>
+  <div><b>5 / 1</b><span>里程碑：成 / 没成</span></div>
+</div>
+<section class="hero" id="this-week">
+  <div class="eyebrow">本周成果 · W4 · 09-23～09-29</div>
+  <h2 class="hmain">按食材推荐上线，部署改成容器，朋友开始试用。</h2>
+  <div class="stats tiles"><div><b>4</b><span>做成或推进的事</span></div><div><b>3</b><span>条能复用的本事</span></div><div><b>1</b><span>明确判"没成"</span></div><div><b>1</b><span>顺延到下周</span></div><div><b>36</b><span>次提交</span><em>上周 27（+9）</em></div><div><b>2</b><span>条决定</span></div></div>
+  <div class="panel gainbox"><h3 style="margin-top:0">这周多出来的本事：以后还能接着用的</h3><div class="g3"><div><h4><b>1</b> 条方法</h4><ul class="small"><li>按缺几样排序比按匹配度好解释</li></ul></div><div><h4><b>1</b> 条工具</h4><ul class="small"><li>一键部署脚本</li></ul></div><div><h4><b>1</b> 条判断</h4><ul class="small"><li>上线前先做一条端到端路径</li></ul></div></div></div>
+  <div class="panel dirs"><h3 style="margin-top:0">这周想清楚的方向（引号里是原话）</h3><figure class="q"><blockquote>"能先给三个人用起来就算成"</blockquote><figcaption>先上线，再按反馈改<span class="src">周会记录</span></figcaption></figure></div>
+  <div class="two" style="margin-top:16px"><div class="panel"><h3 style="margin-top:0">这一周每天的提交数</h3><div class="scroll"><svg class="daily" viewBox="0 0 470 208" role="img" aria-label="本周每天的提交数"><rect class="d-on" x="8" y="105.3" width="46" height="66.7" rx="3"><title>09-23：4 次提交</title></rect><text x="31.0" y="99.3" class="val" text-anchor="middle">4</text><text x="31.0" y="187" class="ax" text-anchor="middle">09-23</text><text x="31.0" y="202" class="ax" text-anchor="middle">周二</text><rect class="d-on" x="76" y="55.3" width="46" height="116.7" rx="3"><title>09-24：7 次提交</title></rect><text x="99.0" y="49.3" class="val" text-anchor="middle">7</text><text x="99.0" y="187" class="ax" text-anchor="middle">09-24</text><text x="99.0" y="202" class="ax" text-anchor="middle">周三</text><rect class="d-on" x="144" y="138.7" width="46" height="33.3" rx="3"><title>09-25：2 次提交</title></rect><text x="167.0" y="132.7" class="val" text-anchor="middle">2</text><text x="167.0" y="187" class="ax" text-anchor="middle">09-25</text><text x="167.0" y="202" class="ax" text-anchor="middle">周四</text><rect class="d-on" x="212" y="22.0" width="46" height="150.0" rx="3"><title>09-26：9 次提交</title></rect><text x="235.0" y="16.0" class="val" text-anchor="middle">9</text><text x="235.0" y="187" class="ax" text-anchor="middle">09-26</text><text x="235.0" y="202" class="ax" text-anchor="middle">周五</text><rect class="d-on" x="280" y="72.0" width="46" height="100.0" rx="3"><title>09-27：6 次提交</title></rect><text x="303.0" y="66.0" class="val" text-anchor="middle">6</text><text x="303.0" y="187" class="ax" text-anchor="middle">09-27</text><text x="303.0" y="202" class="ax" text-anchor="middle">周六</text><rect class="d-off" x="348" y="170.5" width="46" height="1.5" rx="3"><title>09-28：0 次提交</title></rect><text x="371.0" y="164.5" class="val" text-anchor="middle">0</text><text x="371.0" y="187" class="ax" text-anchor="middle">09-28</text><text x="371.0" y="202" class="ax" text-anchor="middle">周日</text><rect class="d-on" x="416" y="38.7" width="46" height="133.3" rx="3"><title>09-29：8 次提交</title></rect><text x="439.0" y="32.7" class="val" text-anchor="middle">8</text><text x="439.0" y="187" class="ax" text-anchor="middle">09-29</text><text x="439.0" y="202" class="ax" text-anchor="middle">周一</text><line x1="8" x2="462" y1="172" y2="172" class="lane-rule"/></svg></div><p class="note">周四、周日提交最多，周六休息。</p></div><div class="panel"><h3 style="margin-top:0">进度：离目标还有多远</h3><div class="prog" role="img" aria-label="已完成 3，目标 10"><i style="width:30.0%"></i></div><div class="progl"><span><b>3</b> 已完成</span><span>还差 <b>7</b></span><span>10</span></div><ul class="small"><li>试用反馈 3 / 10 份</li></ul></div></div>
+  <div class="two" style="margin-top:16px">
+    <div class="panel grp no"><h3 style="margin-top:0">没成和推翻（照实写）</h3><ul class="small"><li><span class="tag bad">没成</span>图片上传推迟到下周</li></ul></div>
+    <div class="panel grp"><h3 style="margin-top:0">和上周比</h3><ul class="small"><li>提交从 27 到 36，测试占比从四分之一升到四分之一强</li></ul></div>
+  </div>
+  <p class="note">每条线具体做了什么、关键决定、顺延了什么、每条的出处：见下面"每周一张卡"里已展开的 <a href="#w4">W4 卡片</a>。</p>
+</section>
+
+<section class="two">
+  <div class="panel small"><h2>起点</h2><ul><li>一个人做的小项目：网页上记菜谱、按现有食材推荐做什么。</li><li>目标：四周内能给朋友用起来。</li></ul></div>
+  <div class="panel small"><h2>前史</h2><ul><li>之前用表格记菜谱，找起来慢，也没法按食材筛。</li></ul></div>
+</section>
+
+<section>
+  <h2>4 周，5 条线：哪条线哪周在忙、哪周出了什么</h2>
+  <div class="legend"><span class="lg"><i style="background:var(--c1)"></i>前端</span><span class="lg"><i style="background:var(--c2)"></i>后端</span><span class="lg"><i style="background:var(--c3)"></i>测试</span><span class="lg"><i style="background:var(--c4)"></i>部署和运维</span><span class="lg"><i style="background:var(--c5)"></i>文档</span><span class="lg"><i style="background:rgb(var(--faint) / .45)"></i>杂项</span></div>
+  <div class="panel"><div class="scroll"><svg class="swim" viewBox="0 0 396 206" style="max-width:554px" role="img" aria-label="各工作线逐周泳道与里程碑"><text x="129.0" y="18" class="ax" text-anchor="middle">W1</text><text x="203.0" y="18" class="ax" text-anchor="middle">W2</text><text x="277.0" y="18" class="ax" text-anchor="middle">W3</text><text x="351.0" y="18" class="ax" text-anchor="middle">W4</text><text x="82" y="51.0" class="lane" text-anchor="end">前端</text><line x1="92" x2="388" y1="47.0" y2="47.0" class="lane-rule"/><rect x="94" y="35" width="70" height="24" rx="4" fill="var(--c1)" fill-opacity="0.49"><title>前端 · W1 · 6 次提交</title></rect><rect x="168" y="35" width="70" height="24" rx="4" fill="var(--c1)" fill-opacity="0.62"><title>前端 · W2 · 11 次提交</title></rect><rect x="242" y="35" width="70" height="24" rx="4" fill="var(--c1)" fill-opacity="0.55"><title>前端 · W3 · 8 次提交</title></rect><rect x="316" y="35" width="70" height="24" rx="4" fill="var(--c1)" fill-opacity="0.60"><title>前端 · W4 · 10 次提交</title></rect><text x="82" y="85.0" class="lane" text-anchor="end">后端</text><line x1="92" x2="388" y1="81.0" y2="81.0" class="lane-rule"/><rect x="94" y="69" width="70" height="24" rx="4" fill="var(--c2)" fill-opacity="0.56"><title>后端 · W1 · 7 次提交</title></rect><rect x="168" y="69" width="70" height="24" rx="4" fill="var(--c2)" fill-opacity="0.62"><title>后端 · W2 · 9 次提交</title></rect><rect x="242" y="69" width="70" height="24" rx="4" fill="var(--c2)" fill-opacity="0.53"><title>后端 · W3 · 6 次提交</title></rect><rect x="316" y="69" width="70" height="24" rx="4" fill="var(--c2)" fill-opacity="0.59"><title>后端 · W4 · 8 次提交</title></rect><text x="82" y="119.0" class="lane" text-anchor="end">测试</text><line x1="92" x2="388" y1="115.0" y2="115.0" class="lane-rule"/><rect x="94" y="103" width="70" height="24" rx="4" fill="var(--c3)" fill-opacity="0.29"><title>测试 · W1 · 1 次提交</title></rect><rect x="168" y="103" width="70" height="24" rx="4" fill="var(--c3)" fill-opacity="0.45"><title>测试 · W2 · 4 次提交</title></rect><rect x="242" y="103" width="70" height="24" rx="4" fill="var(--c3)" fill-opacity="0.56"><title>测试 · W3 · 7 次提交</title></rect><rect x="316" y="103" width="70" height="24" rx="4" fill="var(--c3)" fill-opacity="0.62"><title>测试 · W4 · 9 次提交</title></rect><text x="82" y="153.0" class="lane" text-anchor="end">运维</text><line x1="92" x2="388" y1="149.0" y2="149.0" class="lane-rule"/><rect x="168" y="137" width="70" height="24" rx="4" fill="var(--c4)" fill-opacity="0.47"><title>部署和运维 · W2 · 3 次提交</title></rect><rect x="242" y="137" width="70" height="24" rx="4" fill="var(--c4)" fill-opacity="0.53"><title>部署和运维 · W3 · 4 次提交</title></rect><rect x="316" y="137" width="70" height="24" rx="4" fill="var(--c4)" fill-opacity="0.62"><title>部署和运维 · W4 · 6 次提交</title></rect><text x="82" y="187.0" class="lane" text-anchor="end">文档</text><line x1="92" x2="388" y1="183.0" y2="183.0" class="lane-rule"/><rect x="94" y="171" width="70" height="24" rx="4" fill="var(--c5)" fill-opacity="0.62"><title>文档 · W1 · 3 次提交</title></rect><rect x="168" y="171" width="70" height="24" rx="4" fill="var(--c5)" fill-opacity="0.53"><title>文档 · W2 · 2 次提交</title></rect><rect x="242" y="171" width="70" height="24" rx="4" fill="var(--c5)" fill-opacity="0.41"><title>文档 · W3 · 1 次提交</title></rect><rect x="316" y="171" width="70" height="24" rx="4" fill="var(--c5)" fill-opacity="0.53"><title>文档 · W4 · 2 次提交</title></rect><g class="ms"><title>1. W1 后端：菜谱增删改查接口（成）</title><circle cx="129.0" cy="81.0" r="9" fill="var(--c2)" stroke="rgb(var(--cloud))" stroke-width="2"/><text x="129.0" y="84.5" text-anchor="middle" class="msn">1</text></g><g class="ms"><title>2. W2 前端：列表页和搜索（成）</title><circle cx="203.0" cy="47.0" r="9" fill="var(--c1)" stroke="rgb(var(--cloud))" stroke-width="2"/><text x="203.0" y="50.5" text-anchor="middle" class="msn">2</text></g><g class="ms"><title>3. W2 部署和运维：自动部署到测试环境（没成）</title><circle cx="203.0" cy="149.0" r="9" fill="rgb(var(--cloud))" stroke="var(--c4)" stroke-width="2"/><text x="203.0" y="152.5" text-anchor="middle" class="msn hollow">3</text></g><g class="ms"><title>4. W3 测试：接口测试覆盖主要路径（成）</title><circle cx="277.0" cy="115.0" r="9" fill="var(--c3)" stroke="rgb(var(--cloud))" stroke-width="2"/><text x="277.0" y="118.5" text-anchor="middle" class="msn">4</text></g><g class="ms"><title>5. W4 部署和运维：容器化部署（成）</title><circle cx="351.0" cy="149.0" r="9" fill="var(--c4)" stroke="rgb(var(--cloud))" stroke-width="2"/><text x="351.0" y="152.5" text-anchor="middle" class="msn">5</text></g><g class="ms"><title>6. W4 前端：按食材推荐（成）</title><circle cx="351.0" cy="47.0" r="9" fill="var(--c1)" stroke="rgb(var(--cloud))" stroke-width="2"/><text x="351.0" y="50.5" text-anchor="middle" class="msn">6</text></g></svg></div>
+  <p class="note">色块越深，那条线那周的提交越多（每条线和自己比）。实心圆点是做成的里程碑，空心是没成的。鼠标停在点上能看说明。</p>
+  <ol class="mslist"><li class=""><span class="mn" style="--c:var(--c2)">1</span><b>W1</b> 菜谱增删改查接口</li><li class=""><span class="mn" style="--c:var(--c1)">2</span><b>W2</b> 列表页和搜索</li><li class="nogo"><span class="mn" style="--c:var(--c4)">3</span><b>W2</b> 自动部署到测试环境 <span class="tag bad">没成</span></li><li class=""><span class="mn" style="--c:var(--c3)">4</span><b>W3</b> 接口测试覆盖主要路径</li><li class=""><span class="mn" style="--c:var(--c4)">5</span><b>W4</b> 容器化部署</li><li class=""><span class="mn" style="--c:var(--c1)">6</span><b>W4</b> 按食材推荐</li></ol></div>
+</section>
+
+<section>
+  <h2>每周提交数，按线分色</h2>
+  <div class="legend"><span class="lg"><i style="background:var(--c1)"></i>前端</span><span class="lg"><i style="background:var(--c2)"></i>后端</span><span class="lg"><i style="background:var(--c3)"></i>测试</span><span class="lg"><i style="background:var(--c4)"></i>部署和运维</span><span class="lg"><i style="background:var(--c5)"></i>文档</span><span class="lg"><i style="background:rgb(var(--faint) / .45)"></i>杂项</span></div>
+  <div class="panel"><div class="scroll"><svg class="bars" viewBox="0 0 348 238" style="max-width:487px" role="img" aria-label="每周提交数，按工作线分色"><line x1="44" x2="340" y1="212.0" y2="212.0" class="grid"/><text x="38" y="216.0" class="ax" text-anchor="end">0</text><line x1="44" x2="340" y1="164.5" y2="164.5" class="grid"/><text x="38" y="168.5" class="ax" text-anchor="end">10</text><line x1="44" x2="340" y1="117.0" y2="117.0" class="grid"/><text x="38" y="121.0" class="ax" text-anchor="end">20</text><line x1="44" x2="340" y1="69.5" y2="69.5" class="grid"/><text x="38" y="73.5" class="ax" text-anchor="end">30</text><line x1="44" x2="340" y1="22.0" y2="22.0" class="grid"/><text x="38" y="26.0" class="ax" text-anchor="end">40</text><rect x="54.0" y="183.5" width="54" height="26.50" fill="var(--c1)"><title>W1 · 前端：6 次</title></rect><rect x="54.0" y="150.25" width="54" height="31.25" fill="var(--c2)"><title>W1 · 后端：7 次</title></rect><rect x="54.0" y="145.5" width="54" height="2.75" fill="var(--c3)"><title>W1 · 测试：1 次</title></rect><rect x="54.0" y="131.25" width="54" height="12.25" fill="var(--c5)"><title>W1 · 文档：3 次</title></rect><rect x="54.0" y="126.5" width="54" height="2.75" fill="rgb(var(--faint) / .45)"><title>W1 · 杂项：1 次</title></rect><text x="81.0" y="120.5" class="val" text-anchor="middle">18</text><text x="81.0" y="232" class="ax" text-anchor="middle">W1</text><rect x="128.0" y="159.75" width="54" height="50.25" fill="var(--c1)"><title>W2 · 前端：11 次</title></rect><rect x="128.0" y="117.0" width="54" height="40.75" fill="var(--c2)"><title>W2 · 后端：9 次</title></rect><rect x="128.0" y="98.0" width="54" height="17.00" fill="var(--c3)"><title>W2 · 测试：4 次</title></rect><rect x="128.0" y="83.75" width="54" height="12.25" fill="var(--c4)"><title>W2 · 部署和运维：3 次</title></rect><rect x="128.0" y="74.25" width="54" height="7.50" fill="var(--c5)"><title>W2 · 文档：2 次</title></rect><path d="M128.0,72.25 V68.75 Q128.0,64.75 132.0,64.75 H178.0 Q182.0,64.75 182.0,68.75 V72.25 Z" fill="rgb(var(--faint) / .45)"><title>W2 · 杂项：2 次</title></path><text x="155.0" y="58.75" class="val" text-anchor="middle">31</text><text x="155.0" y="232" class="ax" text-anchor="middle">W2</text><rect x="202.0" y="174.0" width="54" height="36.00" fill="var(--c1)"><title>W3 · 前端：8 次</title></rect><rect x="202.0" y="145.5" width="54" height="26.50" fill="var(--c2)"><title>W3 · 后端：6 次</title></rect><rect x="202.0" y="112.25" width="54" height="31.25" fill="var(--c3)"><title>W3 · 测试：7 次</title></rect><rect x="202.0" y="93.25" width="54" height="17.00" fill="var(--c4)"><title>W3 · 部署和运维：4 次</title></rect><rect x="202.0" y="88.5" width="54" height="2.75" fill="var(--c5)"><title>W3 · 文档：1 次</title></rect><rect x="202.0" y="83.75" width="54" height="2.75" fill="rgb(var(--faint) / .45)"><title>W3 · 杂项：1 次</title></rect><text x="229.0" y="77.75" class="val" text-anchor="middle">27</text><text x="229.0" y="232" class="ax" text-anchor="middle">W3</text><rect x="276.0" y="164.5" width="54" height="45.50" fill="var(--c1)"><title>W4 · 前端：10 次</title></rect><rect x="276.0" y="126.5" width="54" height="36.00" fill="var(--c2)"><title>W4 · 后端：8 次</title></rect><rect x="276.0" y="83.75" width="54" height="40.75" fill="var(--c3)"><title>W4 · 测试：9 次</title></rect><rect x="276.0" y="55.25" width="54" height="26.50" fill="var(--c4)"><title>W4 · 部署和运维：6 次</title></rect><rect x="276.0" y="45.75" width="54" height="7.50" fill="var(--c5)"><title>W4 · 文档：2 次</title></rect><rect x="276.0" y="41.0" width="54" height="2.75" fill="rgb(var(--faint) / .45)"><title>W4 · 杂项：1 次</title></rect><text x="303.0" y="35.0" class="val" text-anchor="middle">36</text><text x="303.0" y="232" class="ax" text-anchor="middle">W4</text></svg></div>
+  <p class="note">一次提交按它改动最多的文件归到一条线，是粗分；没有提交记录的周是空的。</p>
+  <details class="tv"><summary>看表格</summary><div class="tw"><table><thead><tr><th>周</th><th>前端</th><th>后端</th><th>测试</th><th>运维</th><th>文档</th><th>杂项</th><th>合计</th></tr></thead><tbody><tr><td>W1</td><td>6</td><td>7</td><td>1</td><td></td><td>3</td><td>1</td><td><b>18</b></td></tr><tr><td>W2</td><td>11</td><td>9</td><td>4</td><td>3</td><td>2</td><td>2</td><td><b>31</b></td></tr><tr><td>W3</td><td>8</td><td>6</td><td>7</td><td>4</td><td>1</td><td>1</td><td><b>27</b></td></tr><tr><td>W4</td><td>10</td><td>8</td><td>9</td><td>6</td><td>2</td><td>1</td><td><b>36</b></td></tr></tbody></table></div></details></div>
+</section>
+
+<section>
+  <div class="tools"><h2 style="margin-right:auto">每周一张卡</h2><button type="button" id="openall">全部展开</button><button type="button" id="closeall">全部收起</button></div>
+  <details class="wk" id="w1"><summary>
+<span class="wn">W1</span><span class="wd">09-02～09-08</span>
+<span class="wm">把后端骨架和数据表搭起来。</span>
+<span class="wx"><span class="chip" style="--c:var(--c2)">后端</span><span class="chip" style="--c:var(--c1)">前端</span><span class="chip" style="--c:var(--c5)">文档</span><span class="nums"><b>18</b> 提交 · <b>1</b> 条决定</span></span></summary>
+<div class="wb"><div class="grp"><h4><i style="background:var(--c2)"></i>后端</h4><ul><li>菜谱增删改查接口<span class="src"><code>api/recipes.py</code></span></li><li>数据表：菜谱、食材、标签</li></ul></div><div class="grp"><h4><i style="background:var(--c1)"></i>前端</h4><ul><li>空白页面和路由</li></ul></div><div class="grp"><h4><i style="background:var(--c5)"></i>文档</h4><ul><li>写了 README 和本地启动说明</li></ul></div><div class="grp dec"><h4>关键决定</h4><ul><li><span class="dtag">D01</span>先做网页版，小程序以后再说</li></ul></div><div class="grp gain"><h4>长出来的本事</h4><ul><li><span class="kind">工具</span>一条命令起本地开发环境</li></ul></div><p class="cov">本周 18 次提交，都在一个仓库里。</p></div></details><details class="wk" id="w2"><summary>
+<span class="wn">W2</span><span class="wd">09-09～09-15</span>
+<span class="wm">列表和搜索能用了，自动部署没弄通。</span>
+<span class="wx"><span class="chip" style="--c:var(--c1)">前端</span><span class="chip" style="--c:var(--c2)">后端</span><span class="chip" style="--c:var(--c4)">运维</span><span class="nums"><b>31</b> 提交 · <b>1</b> 条决定</span></span></summary>
+<div class="wb"><div class="grp"><h4><i style="background:var(--c1)"></i>前端</h4><ul><li>列表页、搜索框、分页</li></ul></div><div class="grp"><h4><i style="background:var(--c2)"></i>后端</h4><ul><li>搜索接口支持按名字和标签</li></ul></div><div class="grp"><h4><i style="background:var(--c4)"></i>部署和运维</h4><ul><li>写了部署脚本，测试环境上跑不起来<span class="tag warn" title="可能是端口被占">未核</span><span class="unv">可能是端口被占</span></li></ul></div><div class="grp dec"><h4>关键决定</h4><ul><li><span class="dtag">D02</span>数据库用 SQLite 起步</li></ul></div><div class="grp no"><h4>没成和推翻</h4><ul><li><span class="tag bad">没成</span>自动部署到测试环境</li></ul></div><div class="grp gain"><h4>长出来的本事</h4><ul><li><span class="kind">方法</span>先写接口约定再写前端</li></ul></div><p class="cov">31 次提交。</p></div></details><details class="wk" id="w3"><summary>
+<span class="wn">W3</span><span class="wd">09-16～09-22</span>
+<span class="wm">补测试，修了三个搜索的边界问题。</span>
+<span class="wx"><span class="chip" style="--c:var(--c3)">测试</span><span class="chip" style="--c:var(--c1)">前端</span><span class="chip" style="--c:var(--c4)">运维</span><span class="nums"><b>27</b> 提交 · <b>0</b> 条决定</span></span></summary>
+<div class="wb"><div class="grp"><h4><i style="background:var(--c3)"></i>测试</h4><ul><li>接口测试覆盖增删改查和搜索</li><li>找到并修好：空关键字、全角空格、超长标签</li></ul></div><div class="grp"><h4><i style="background:var(--c1)"></i>前端</h4><ul><li>详情页和编辑页</li></ul></div><div class="grp"><h4><i style="background:var(--c4)"></i>部署和运维</h4><ul><li>查清上周部署失败的原因：配置里写死了端口</li></ul></div><div class="grp gain"><h4>长出来的本事</h4><ul><li><span class="kind">判断</span>边界输入先写成测试，再改代码</li></ul></div><p class="cov">27 次提交。</p></div></details><details class="wk" id="w4" open><summary>
+<span class="wn">W4</span><span class="wd">09-23～09-29</span>
+<span class="wm">按食材推荐上线，部署改成容器，朋友开始试用。</span>
+<span class="wx"><span class="chip" style="--c:var(--c1)">前端</span><span class="chip" style="--c:var(--c2)">后端</span><span class="chip" style="--c:var(--c3)">测试</span><span class="chip" style="--c:var(--c4)">运维</span><span class="nums"><b>36</b> 提交 · <b>2</b> 条决定</span></span></summary>
+<div class="wb"><p class="cov" style="margin-top:12px">周四、周日提交最多，周六休息。</p><div class="grp"><h4><i style="background:var(--c1)"></i>前端</h4><ul><li>按食材推荐页：勾选冰箱里有的，按缺几样排序</li></ul></div><div class="grp"><h4><i style="background:var(--c2)"></i>后端</h4><ul><li>推荐接口，带缓存</li></ul></div><div class="grp"><h4><i style="background:var(--c3)"></i>测试</h4><ul><li>加了端到端测试：从录入菜谱到出推荐</li></ul></div><div class="grp"><h4><i style="background:var(--c4)"></i>部署和运维</h4><ul><li>Docker 镜像 + 一键部署脚本</li></ul></div><div class="grp dec"><h4>关键决定</h4><ul><li><span class="dtag">D03</span>上线前补端到端测试</li><li><span class="dtag">D04</span>部署改用容器</li></ul></div><div class="grp dec"><h4>想清楚的方向</h4><ul><li>"能先给三个人用起来就算成" → 先上线，再按反馈改<span class="src">周会记录</span></li></ul></div><div class="grp ext"><h4>进度</h4><ul><li>试用反馈 3 / 10 份</li></ul></div><div class="grp no"><h4>没成和推翻</h4><ul><li><span class="tag bad">没成</span>图片上传推迟到下周</li></ul></div><div class="grp ext"><h4>顺延</h4><ul><li>图片上传</li></ul></div><div class="grp ext"><h4>和上周比</h4><ul><li>提交从 27 到 36，测试占比从四分之一升到四分之一强</li></ul></div><div class="grp gain"><h4>长出来的本事</h4><ul><li><span class="kind">方法</span>按缺几样排序比按匹配度好解释</li><li><span class="kind">工具</span>一键部署脚本</li><li><span class="kind">判断</span>上线前先做一条端到端路径</li></ul></div><p class="cov">36 次提交；反馈数是手记的。</p></div></details>
+</section>
+
+<section>
+  <h2>一路下来的变化</h2>
+  <div class="stairs"><div class="stair"><h3>测试</h3><ol style="--n:3"><li style="--k:0"><span class="sw">W1</span><span>没有测试</span></li><li style="--k:1"><span class="sw">W3</span><span>接口测试覆盖主要路径</span></li><li style="--k:2"><span class="sw">W4</span><span>加上端到端测试</span></li></ol></div><div class="stair"><h3>部署</h3><ol style="--n:3"><li style="--k:0"><span class="sw">W2</span><span>手动部署，测试环境起不来</span></li><li style="--k:1"><span class="sw">W3</span><span>找到原因</span></li><li style="--k:2"><span class="sw">W4</span><span>容器一键部署</span></li></ol></div><div class="stair"><h3>功能</h3><ol style="--n:3"><li style="--k:0"><span class="sw">W1</span><span>增删改查</span></li><li style="--k:1"><span class="sw">W2</span><span>搜索</span></li><li style="--k:2"><span class="sw">W4</span><span>按食材推荐</span></li></ol></div></div>
+  <div class="panel" style="margin-top:16px"><h3>前后对照</h3><div class="tw"><table><thead><tr><th>项</th><th>W1</th><th>W4</th></tr></thead><tbody><tr><td>部署</td><td>手动</td><td>一条命令</td></tr><tr><td>测试</td><td>0</td><td>接口 + 端到端</td></tr></tbody></table></div></div>
+</section>
+
+<section class="plain"><h2>覆盖与核对</h2><ul><li>全部数字是虚构的示例数据，只用来演示页面。</li></ul></section>
+</div>
+<script>
+document.getElementById('openall').onclick = () => document.querySelectorAll('.wk').forEach(d => d.open = true);
+document.getElementById('closeall').onclick = () => document.querySelectorAll('.wk').forEach(d => d.open = false);
+if (location.hash && /^#w\d+$/.test(location.hash)) { const d = document.querySelector(location.hash); if (d) d.open = true; }
+</script>

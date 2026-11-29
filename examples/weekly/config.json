@@ -1,0 +1,16 @@
+{
+  "_note": "Example config for weekly/week_stats.py. All names are fictional; point repos at your own git repository.",
+  "start": "2026-09-02T09:00",
+  "tz": "Asia/Shanghai",
+  "weeks": 4,
+  "eyebrow": "示例 · 菜谱小程序 · 每周成果（假数据）",
+  "repos": {"app": "../../path/to/your/repo"},
+  "lines": [
+    ["fe", "前端", "前端", "^(web|frontend)/"],
+    ["be", "后端", "后端", "^(api|backend|server)/"],
+    ["qa", "测试", "测试", "^tests?/|_test\\.py$|\\.spec\\.ts$"],
+    ["ops", "部署和运维", "运维", "^(deploy|infra|\\.github)/|Dockerfile"],
+    ["doc", "文档", "文档", "^docs/|\\.md$"]
+  ],
+  "decisions": {"file": "decisions.md", "regex": "^\\*\\*(D\\d+) · (.+?)\\*\\*（(\\d{4}-\\d\\d-\\d\\d)"}
+}

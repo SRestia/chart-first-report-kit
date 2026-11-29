@@ -1,0 +1,188 @@
+/* =====================================================================
+   纸墨 · Paper & Ink —— 可复用样式（不依赖任何框架）
+   来源：一个课程项目的网页前端 styles.css / tailwind.config.js。
+   用法：<link rel="stylesheet" href="paper-ink.css">，<html data-theme="day|night">
+         不写 data-theme 时跟随系统深浅色。
+   规范全文：docs/paper-ink-style.zh.md。
+   ===================================================================== */
+
+/* ---------- 1. 颜色令牌（RGB 三元组，便于 rgb(var(--x) / 透明度)） ---------- */
+:root {
+  /* 日间：暖纸 + 灰绿墨 */
+  --paper:   235 233 226;   /* 页面底 */
+  --cloud:   247 246 242;   /* 卡片 / 面板 / 输入框 */
+  --mist:    228 226 218;   /* 悬停 / 禁用 / 次级底 */
+  --line:    217 214 204;   /* 细线、边框 */
+  --ink:      45  53  49;   /* 正文 */
+  --steel:    93 101  95;   /* 次要文字 */
+  --faint:   135 140 132;   /* 标签、坐标轴、提示 */
+  --sea:      63 111  98;   /* 信号·平静 = 正常 / 完成 / 主强调 */
+  --saffron: 165 128  63;   /* 信号·注意 */
+  --berry:   164  73  61;   /* 信号·紧急 = 故障 / 错误 */
+  --shadow:   45  53  49;
+
+  /* 数据 / 来源分类色（已用 dataviz 校验脚本验证，见规范 §6） */
+  --cat-1:   42 120 214;    /* 蓝 */
+  --cat-2:  235 104  52;    /* 橙 */
+  --cat-3:   27 175 122;    /* 青绿 */
+  --cat-neutral: var(--steel); /* 第 4 类及以后 → 中性灰，不再加彩色 */
+
+  --ui-zoom: 1;
+  color-scheme: light;
+}
+
+/* 夜间：深石板 + 暖米白墨 */
+:root[data-theme="night"] {
+  --paper:    23  28  32;
+  --cloud:    31  37  41;
+  --mist:     39  46  50;
+  --line:     55  62  64;
+  --ink:     230 227 217;
+  --steel:   180 186 177;
+  --faint:   142 151 142;
+  --sea:     127 168 150;
+  --saffron: 199 168 119;
+  --berry:   214 128 112;
+  --shadow:    0   0   0;
+  --cat-1:    57 135 229;
+  --cat-2:   217  89  38;
+  --cat-3:    25 158 112;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="day"]):not([data-theme="night"]) {
+    --paper: 23 28 32; --cloud: 31 37 41; --mist: 39 46 50; --line: 55 62 64;
+    --ink: 230 227 217; --steel: 180 186 177; --faint: 142 151 142;
+    --sea: 127 168 150; --saffron: 199 168 119; --berry: 214 128 112; --shadow: 0 0 0;
+    --cat-1: 57 135 229; --cat-2: 217 89 38; --cat-3: 25 158 112;
+    color-scheme: dark;
+  }
+}
+
+/* 大屏放大到 110%（这个界面是在 110% 下调好的） */
+@media (min-width: 1600px) { :root { --ui-zoom: 1.1; zoom: var(--ui-zoom); } }
+
+/* ---------- 2. 基础 ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  background: rgb(var(--paper));
+  color: rgb(var(--ink));
+  font-family: MiSans, "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  font-synthesis: none;                 /* 不要假粗体 / 假斜体 */
+  font-variant-numeric: tabular-nums;   /* 数字等宽，时间和计数对齐 */
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color .25s ease, color .25s ease;
+}
+a { color: rgb(var(--sea)); text-underline-offset: 3px; }
+button, a, select, input, textarea { outline-color: rgb(var(--sea)); outline-offset: 2px; }
+button, select, input, textarea { font: inherit; }
+.pi-wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 48px; }
+
+/* ---------- 3. 文字层级 ---------- */
+.pi-eyebrow { font-size: 11.5px; line-height: 16px; letter-spacing: .09em; text-transform: uppercase; color: rgb(var(--faint)); font-weight: 400; }
+.pi-kicker  { font-size: 11.5px; line-height: 16px; letter-spacing: .14em; text-transform: uppercase; color: rgb(var(--ink)); font-weight: 400; }
+.pi-eyebrow i, .pi-kicker i, .pi-label i { font-style: normal; opacity: .6; }   /* "EN / 中文" 中文降到 60% */
+.pi-title-xl { font-size: 34px; line-height: 1.08; font-weight: 600; letter-spacing: -.025em; margin: 6px 0 4px; }
+.pi-title    { font-size: 26px; line-height: 1.15; font-weight: 600; letter-spacing: -.025em; margin: 6px 0 2px; }
+.pi-h2       { font-size: 15px; font-weight: 600; margin: 0; }
+.pi-sub      { font-size: 13px; color: rgb(var(--steel)); }
+.pi-label    { font-size: 11.5px; line-height: 16px; letter-spacing: .1em; text-transform: uppercase; color: rgb(var(--faint)); font-weight: 400; }
+.pi-value    { font-size: 15.5px; line-height: 20px; font-weight: 600; color: rgb(var(--ink)); }
+.pi-figure   { font-size: 28px; line-height: 1; font-weight: 400; letter-spacing: -.02em; }   /* 大数字用细，不用粗 */
+.pi-rule     { height: 1px; background: rgb(var(--ink) / .15); border: 0; margin: 16px 0; }
+@media (min-width: 768px) { .pi-title-xl { font-size: 40px; } }
+
+/* ---------- 4. 面板与卡片 ---------- */
+.pi-surface { background: rgb(var(--cloud)); border: 1px solid rgb(var(--line) / .7); border-radius: 8px; box-shadow: 0 1px 2px rgb(var(--shadow) / .05); }
+.pi-panel   { background: rgb(var(--cloud)); border: 1px solid rgb(var(--line) / .7); border-radius: 8px;
+              box-shadow: 0 1px 2px rgb(var(--shadow) / .05); padding: 18px 20px; }
+.pi-raised  { box-shadow: 0 24px 48px -28px rgb(var(--shadow) / .35); }          /* 弹窗 / 浮层 */
+
+/* 统计格（stat tile） */
+.pi-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.pi-tile  { background: rgb(var(--cloud)); border: 1px solid rgb(var(--line) / .7); border-radius: 8px; padding: 14px 16px;
+            box-shadow: 0 1px 2px rgb(var(--shadow) / .05); }
+.pi-tile .pi-figure { margin-top: 6px; }
+.pi-tile .pi-hint { font-size: 12px; color: rgb(var(--faint)); margin-top: 2px; }
+
+/* 条目卡（左侧带字色段 = 来源 / 类别；健康状态放边框和右上角） */
+.pi-item { display: grid; grid-template-columns: 72px minmax(0, 1fr); background: rgb(var(--cloud)); border: 1px solid rgb(var(--line) / .7);
+           border-radius: 8px; overflow: hidden; box-shadow: 0 1px 2px rgb(var(--shadow) / .05); margin-bottom: 10px; }
+.pi-item.is-warn { border-color: rgb(var(--saffron) / .75); }
+.pi-item.is-bad  { border-color: rgb(var(--berry) / .85); box-shadow: 0 0 0 1px rgb(var(--berry) / .35); }
+.pi-band { display: flex; align-items: center; justify-content: center; text-align: center; padding: 6px 4px;
+           font-size: 12px; font-weight: 600; letter-spacing: .06em; color: rgb(var(--ink));
+           border-left: 6px solid rgb(var(--c, var(--steel))); background: rgb(var(--c, var(--steel)) / .12); }
+.pi-band.c1 { --c: var(--cat-1); } .pi-band.c2 { --c: var(--cat-2); } .pi-band.c3 { --c: var(--cat-3); } .pi-band.cn { --c: var(--cat-neutral); }
+.pi-item-body { padding: 14px 16px; min-width: 0; }
+.pi-meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 16px; margin-top: 8px; }
+.pi-foot { margin-top: 10px; padding-top: 9px; border-top: 1px solid rgb(var(--line) / .7); font-size: 13px;
+           white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- 5. 胶囊 / 状态 ---------- */
+.pi-pill { display: inline-flex; align-items: center; gap: 5px; min-height: 22px; padding: 0 9px; border-radius: 999px;
+           border: 1px solid rgb(var(--line)); font-size: 11.5px; font-weight: 600; letter-spacing: .06em; color: rgb(var(--steel)); }
+.pi-pill.is-ok   { color: rgb(var(--sea));     border-color: rgb(var(--sea) / .45); }
+.pi-pill.is-warn { color: rgb(var(--saffron)); border-color: rgb(var(--saffron) / .45); }
+.pi-pill.is-bad  { color: rgb(var(--berry));   border-color: rgb(var(--berry) / .45); }
+.pi-state { font-size: 12.5px; font-weight: 600; }                 /* "● 正常" 这类：点 + 字，永远带字 */
+.pi-state.is-ok { color: rgb(var(--sea)); } .pi-state.is-warn { color: rgb(var(--saffron)); } .pi-state.is-bad { color: rgb(var(--berry)); }
+
+/* ---------- 6. 按钮与输入 ---------- */
+.pi-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px;
+          border-radius: 8px; border: 1px solid rgb(var(--line)); background: rgb(var(--cloud)); color: rgb(var(--ink));
+          font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 1px 2px rgb(var(--shadow) / .05);
+          transition: background-color .15s, border-color .15s, transform .05s; }
+.pi-btn:hover { background: rgb(var(--mist)); border-color: rgb(var(--steel) / .4); }
+.pi-btn:active { transform: scale(.99); }
+.pi-btn:disabled { cursor: not-allowed; background: rgb(var(--mist)); color: rgb(var(--steel)); }
+.pi-btn.is-primary { background: rgb(var(--ink)); border-color: rgb(var(--ink)); color: rgb(var(--paper)); }
+.pi-btn.is-primary:hover { background: rgb(var(--ink) / .85); }
+.pi-btn.is-icon { width: 40px; padding: 0; }
+.pi-btn.is-sm { min-height: 32px; padding: 0 12px; font-size: 13px; }
+
+.pi-field { width: 100%; border-radius: 8px; border: 1px solid rgb(var(--line)); background: rgb(var(--cloud)); color: rgb(var(--ink));
+            padding: 10px 12px; font-size: 15px; box-shadow: 0 1px 2px rgb(var(--shadow) / .05); outline: none; transition: border-color .15s, box-shadow .15s; }
+.pi-field::placeholder { color: rgb(var(--faint) / .7); }
+.pi-field:hover { border-color: rgb(var(--steel) / .4); }
+.pi-field:focus { border-color: rgb(var(--ink) / .6); box-shadow: 0 0 0 3px rgb(var(--ink) / .1); }
+.pi-field-label { display: block; margin-bottom: 8px; font-size: 11.5px; line-height: 16px; letter-spacing: .1em; text-transform: uppercase; color: rgb(var(--faint)); }
+select.pi-field option { background: rgb(var(--cloud)); color: rgb(var(--ink)); }
+
+/* 分段切换（只用文字，选中 = 墨色 + 2px 下划线） */
+.pi-segmented { display: flex; gap: 4px; border-bottom: 1px solid rgb(var(--line)); }
+.pi-segment { min-height: 36px; padding: 0 8px 4px; background: none; border: 0; cursor: pointer; font-size: 12.5px;
+              letter-spacing: .1em; text-transform: uppercase; color: rgb(var(--faint)); }
+.pi-segment:hover { color: rgb(var(--ink)); }
+.pi-segment.is-active { color: rgb(var(--ink)); font-weight: 500; box-shadow: inset 0 -2px 0 currentColor; }
+
+/* ---------- 7. 表格 ---------- */
+.pi-table { width: 100%; border-collapse: collapse; background: rgb(var(--cloud)); border: 1px solid rgb(var(--line) / .7);
+            border-radius: 8px; overflow: hidden; font-size: 13.5px; }
+.pi-table th, .pi-table td { text-align: left; padding: 9px 12px; border-bottom: 1px solid rgb(var(--line) / .6); vertical-align: top; }
+.pi-table th { font-weight: 400; font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; color: rgb(var(--faint)); }
+.pi-table tr:last-child td { border-bottom: 0; }
+.pi-table td.num, .pi-table th.num { text-align: right; }
+
+/* ---------- 8. 提示与强调 ---------- */
+.pi-callout { border-left: 3px solid rgb(var(--sea)); padding: 4px 0 4px 12px; font-size: 14.5px; }
+.pi-callout.is-warn { border-left-color: rgb(var(--saffron)); }
+.pi-callout.is-bad  { border-left-color: rgb(var(--berry)); }
+.pi-empty { color: rgb(var(--faint)); font-size: 13.5px; padding: 10px 2px; }
+.pi-tooltip { position: absolute; pointer-events: none; background: rgb(var(--cloud)); border: 1px solid rgb(var(--line)); border-radius: 6px;
+              padding: 8px 10px; font-size: 12.5px; box-shadow: 0 8px 24px -12px rgb(var(--shadow) / .4); white-space: nowrap; }
+
+/* ---------- 9. 窄屏 ---------- */
+@media (max-width: 760px) {
+  .pi-wrap { padding: 20px 16px 40px; }
+  .pi-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pi-meta  { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pi-item  { grid-template-columns: 48px minmax(0, 1fr); }
+  .pi-band  { font-size: 10.5px; letter-spacing: 0; }
+  .pi-table { font-size: 12.5px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

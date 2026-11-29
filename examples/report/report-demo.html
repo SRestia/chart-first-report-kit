@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>共享单车季度报告（示例）</title>
+<!-- Demo page for chart-first-report-kit. Every number on this page is made up. -->
+<style>
+:root {
+  --paper: 235 233 226; --cloud: 247 246 242; --mist: 228 226 218; --line: 217 214 204;
+  --ink: 45 53 49; --steel: 93 101 95; --faint: 135 140 132;
+  --sea: 63 111 98; --saffron: 165 128 63; --berry: 164 73 61;
+  --c1: #2a78d6; --c2: #eb6834; --c3: #1baf7a;
+  --bg: rgb(var(--paper));
+  --f-body: "Noto Sans SC", MiSans, "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  --f-num: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: 23 28 32; --cloud: 31 37 41; --mist: 39 46 50; --line: 55 62 64;
+  --ink: 230 227 217; --steel: 180 186 177; --faint: 142 151 142;
+  --sea: 127 168 150; --saffron: 199 168 119; --berry: 214 128 112;
+  --c1: #3987e5; --c2: #d95926; --c3: #199e70; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: 23 28 32; --cloud: 31 37 41; --mist: 39 46 50; --line: 55 62 64;
+  --ink: 230 227 217; --steel: 180 186 177; --faint: 142 151 142;
+  --sea: 127 168 150; --saffron: 199 168 119; --berry: 214 128 112;
+  --c1: #3987e5; --c2: #d95926; --c3: #199e70; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: rgb(var(--ink)); font-family: var(--f-body); font-size: 15px; line-height: 1.65;
+  font-variant-numeric: tabular-nums; }
+.wrap { max-width: 960px; margin: 0 auto; padding: 32px 16px 72px; display: flex; flex-direction: column; gap: 18px; }
+.eyebrow { font-size: 12px; letter-spacing: .12em; color: rgb(var(--faint)); }
+h1 { font-size: 28px; line-height: 1.3; margin: 0; font-weight: 600; }
+h2 { font-size: 18px; margin: 0; font-weight: 600; }
+.read { color: rgb(var(--steel)); max-width: 46em; margin: 0; }
+section.card { background: rgb(var(--cloud)); border: 1px solid rgb(var(--line)); border-radius: 10px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.tiles div { background: rgb(var(--cloud)); border: 1px solid rgb(var(--line)); border-radius: 10px; padding: 12px 14px; }
+.tiles b { display: block; font-family: var(--f-num); font-size: 24px; font-weight: 500; }
+.tiles span { font-size: 12px; color: rgb(var(--faint)); }
+.ctitle { font-size: 13px; color: rgb(var(--steel)); font-weight: 600; }
+.ctn { font-family: var(--f-num); color: rgb(var(--faint)); margin-right: 6px; }
+.foot { font-size: 12.5px; color: rgb(var(--faint)); margin: 0; }
+.one { font-size: 15.5px; margin: 0; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.box2 { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.legend { display: flex; gap: 14px; font-size: 12.5px; color: rgb(var(--steel)); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+svg.chart { display: block; width: 100%; height: auto; }
+svg text { font-family: var(--f-num); font-size: 11px; fill: rgb(var(--faint)); }
+.grid { stroke: rgb(var(--line)); stroke-dasharray: 2 3; }
+.tw { overflow-x: auto; }
+table.t { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+table.t th, table.t td { text-align: left; padding: 6px 9px; border-bottom: 1px solid rgb(var(--line)); }
+table.t th { font-size: 12px; color: rgb(var(--faint)); font-weight: 500; }
+table.t td.n { font-family: var(--f-num); text-align: right; }
+.theme { align-self: flex-end; font: inherit; font-size: 12.5px; color: rgb(var(--sea)); background: none; border: 1px solid rgb(var(--line)); border-radius: 8px; padding: 3px 10px; cursor: pointer; }
+#tip { position: fixed; pointer-events: none; background: rgb(var(--ink)); color: rgb(var(--paper)); font-size: 12px; padding: 4px 8px; border-radius: 6px; opacity: 0; transition: opacity .1s; }
+@media (max-width: 720px) { .two, .tiles { grid-template-columns: 1fr 1fr; } .two { grid-template-columns: 1fr; } }
+</style>
+<link rel="stylesheet" href="../../print/print.css">
+</head>
+<body>
+<div class="wrap">
+  <button class="theme" id="theme" type="button">日间 / 夜间</button>
+  <div class="eyebrow">示例页 · 全部数字是虚构的</div>
+  <h1>共享单车三季度运营：骑行量涨了，晚高峰缺车最多</h1>
+  <p class="read">这是 chart-first-report-kit 的示例页：先给结论，再给图，每张图带编号标题和一句话说明。打印成 PDF 时，<code>print/paginate.js</code> 按实测高度把块排到 A4 页上，图不会和标题分开，长表会续页。</p>
+  <div class="tiles">
+    <div><b>128.4 万</b><span>季度骑行次数</span></div>
+    <div><b>+17%</b><span>比上季度</span></div>
+    <div><b>11.6 分钟</b><span>平均每次</span></div>
+    <div><b>23</b><span>晚高峰缺车站点</span></div>
+  </div>
+
+  <section class="card">
+    <h2>一、每周骑行量</h2>
+    <div class="ctitle"><span class="ctn">图 1</span>每周骑行次数（万次），工作日和周末分开</div>
+    <div class="legend"><span><i style="background:var(--c1)"></i>工作日</span><span><i style="background:var(--c2)"></i>周末</span></div>
+    <svg class="chart" id="weekly" viewBox="0 0 640 220" role="img" aria-label="每周骑行次数"></svg>
+    <p class="foot">开学后工作日骑行明显上升；第 10 周降温，周末先掉。</p>
+  </section>
+
+  <section class="card">
+    <h2>二、哪些区最忙</h2>
+    <div class="two">
+      <div class="box2">
+        <div class="ctitle"><span class="ctn">图 2</span>各区骑行次数（万次）</div>
+        <svg class="chart" id="district" viewBox="0 0 300 200" role="img" aria-label="各区骑行次数"></svg>
+        <p class="foot">大学城一个区占了三成。</p>
+      </div>
+      <div class="box2">
+        <div class="ctitle"><span class="ctn">图 3</span>一天里每小时的借车次数（千次）</div>
+        <svg class="chart" id="hourly" viewBox="0 0 300 200" role="img" aria-label="每小时借车次数"></svg>
+        <p class="foot">早 8 点、晚 6 点两个高峰，晚高峰更尖。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>三、晚高峰缺车的站点</h2>
+    <p class="one">缺车主要集中在地铁口和大学城，调度车每晚多跑两趟能补上大约一半。</p>
+    <div class="ctitle"><span class="ctn">表 1</span>晚高峰（17–19 点）缺车最多的站点</div>
+    <div class="tw"><table class="t" id="stations"><tr><th>站点</th><th>区</th><th>缺车次数</th><th>平均等车（分钟）</th></tr></table></div>
+    <p class="foot">缺车 = 用户打开地图时 300 米内没有可借的车。</p>
+  </section>
+
+  <section class="card">
+    <h2>四、下一步</h2>
+    <ul>
+      <li>晚高峰前一小时，往缺车最多的五个站点预先调车；四周后对比缺车次数。</li>
+      <li>大学城新增两个停车点；放假前评估是否保留。</li>
+      <li>雨天骑行量下降多少，下季度单独看一次。</li>
+    </ul>
+  </section>
+</div>
+<div id="tip"></div>
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; };
+const tip = document.getElementById('tip');
+const hover = (node, text) => {
+  node.addEventListener('mousemove', ev => { tip.textContent = text; tip.style.left = ev.clientX + 12 + 'px'; tip.style.top = ev.clientY + 12 + 'px'; tip.style.opacity = 1; });
+  node.addEventListener('mouseleave', () => { tip.style.opacity = 0; });
+};
+// ---- fictional data
+const weekday = [6.1, 6.4, 7.9, 8.6, 9.1, 9.4, 9.8, 9.6, 9.9, 9.0, 8.8, 8.7, 9.2];
+const weekend = [3.2, 3.5, 3.6, 3.9, 4.1, 4.4, 4.2, 4.5, 4.3, 3.1, 3.3, 3.4, 3.6];
+const districts = [['大学城', 38.2], ['老城区', 27.5], ['高新区', 24.9], ['江北', 21.3], ['南湖', 16.5]];
+const hourly = [1, 0.5, 0.3, 0.2, 0.3, 1.2, 4.8, 9.6, 11.8, 6.2, 4.1, 4.6, 5.3, 4.4, 4.0, 4.5, 6.9, 12.9, 13.4, 8.1, 5.6, 4.2, 2.9, 1.7];
+const stations = [['地铁 2 号线东口', '老城区', 412, 6.8], ['大学城北门', '大学城', 388, 7.4], ['图书馆南', '大学城', 351, 5.9], ['科技园 A 座', '高新区', 296, 5.1],
+  ['江北客运站', '江北', 274, 6.2], ['体育中心', '南湖', 233, 4.8], ['地铁 5 号线西口', '高新区', 219, 4.6], ['第二食堂', '大学城', 207, 4.1],
+  ['人民广场', '老城区', 198, 4.4], ['江滩公园', '江北', 171, 3.9], ['南湖地铁站', '南湖', 160, 3.7], ['创业大街', '高新区', 152, 3.5]];
+
+function lineChart(svg, series, colors, ymax) {
+  const W = 640, H = 220, L = 36, R = 10, T = 12, B = 26, n = series[0].length;
+  const x = i => L + (W - L - R) * i / (n - 1), y = v => T + (H - T - B) * (1 - v / ymax);
+  for (let v = 0; v <= ymax; v += 2) { el('line', {x1: L, x2: W - R, y1: y(v), y2: y(v), class: 'grid'}, svg); el('text', {x: L - 6, y: y(v) + 4, 'text-anchor': 'end'}, svg).textContent = v; }
+  for (let i = 0; i < n; i += 2) el('text', {x: x(i), y: H - 8, 'text-anchor': 'middle'}, svg).textContent = 'W' + (i + 1);
+  series.forEach((s, k) => {
+    el('path', {d: s.map((v, i) => (i ? 'L' : 'M') + x(i) + ',' + y(v)).join(' '), fill: 'none', stroke: colors[k], 'stroke-width': 2.2}, svg);
+    s.forEach((v, i) => hover(el('circle', {cx: x(i), cy: y(v), r: 3.5, fill: colors[k]}, svg), `W${i + 1} · ${v} 万次`));
+  });
+}
+function barChart(svg, rows, color) {
+  const W = 300, H = 200, L = 52, T = 8, bh = 26, gap = 10, max = Math.max(...rows.map(r => r[1]));
+  rows.forEach(([name, v], i) => {
+    const yy = T + i * (bh + gap), w = (W - L - 40) * v / max;
+    el('text', {x: L - 6, y: yy + bh / 2 + 4, 'text-anchor': 'end'}, svg).textContent = name;
+    hover(el('rect', {x: L, y: yy, width: w, height: bh, rx: 4, fill: color}, svg), `${name} · ${v} 万次`);
+    el('text', {x: L + w + 6, y: yy + bh / 2 + 4}, svg).textContent = v;
+  });
+}
+function columnChart(svg, vals, color) {
+  const W = 300, H = 200, L = 26, B = 22, T = 8, max = 14, bw = (W - L - 4) / vals.length;
+  for (let v = 0; v <= max; v += 7) { const yy = T + (H - T - B) * (1 - v / max); el('line', {x1: L, x2: W, y1: yy, y2: yy, class: 'grid'}, svg); el('text', {x: L - 4, y: yy + 4, 'text-anchor': 'end'}, svg).textContent = v; }
+  vals.forEach((v, h) => {
+    const hh = (H - T - B) * v / max;
+    hover(el('rect', {x: L + h * bw + 1, y: H - B - hh, width: bw - 2, height: hh, rx: 2, fill: color, 'fill-opacity': (h >= 17 && h <= 18) ? 1 : 0.55}, svg), `${h}:00 · ${v} 千次`);
+    if (h % 6 === 0) el('text', {x: L + h * bw + bw / 2, y: H - 6, 'text-anchor': 'middle'}, svg).textContent = h + '时';
+  });
+}
+lineChart(document.getElementById('weekly'), [weekday, weekend], ['var(--c1)', 'var(--c2)'], 12);
+barChart(document.getElementById('district'), districts, 'var(--c3)');
+columnChart(document.getElementById('hourly'), hourly, 'var(--c1)');
+const tb = document.getElementById('stations');
+stations.forEach(r => { const tr = tb.insertRow(); r.forEach((c, k) => { const td = tr.insertCell(); td.textContent = c; if (k >= 2) td.className = 'n'; }); });
+document.getElementById('theme').onclick = () => {
+  const root = document.documentElement;
+  const dark = root.getAttribute('data-theme') === 'dark' || (!root.hasAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme', dark ? 'light' : 'dark');
+};
+</script>
+</body>
+</html>

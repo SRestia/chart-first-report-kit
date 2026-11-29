@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+_tmp_preview.html
+.env
